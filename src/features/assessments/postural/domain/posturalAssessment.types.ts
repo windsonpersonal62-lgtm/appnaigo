@@ -38,6 +38,11 @@ export interface PosturalCapture {
   view: PosturalView
   /** Referência à imagem (chave no IndexedDB ou Object URL da sessão) — nunca Base64. */
   imageReference?: string
+  /**
+   * Caminho da foto no bucket privado `assessment-photos` (`{aluno}/assessments/{avaliação}/postural-{vista}.jpg`).
+   * É o que permite ver a foto em OUTRO aparelho (o IndexedDB é só do navegador que capturou).
+   */
+  cloudPath?: string
   createdAt: string
   quality: CaptureQuality
   /** Array bruto de 33 landmarks, na ordem retornada pelo modelo de pose. */

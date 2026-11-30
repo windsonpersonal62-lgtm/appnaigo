@@ -1,3 +1,6 @@
+import { Icon } from '@/components/ui/Icon'
+import { buildAssessmentReportPath } from '@/app/router/routes'
+import { BodyEvolution } from '../components/BodyEvolution'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { buildNewAssessmentPath, buildViewAssessmentPath } from '@/app/router/routes'
@@ -120,6 +123,16 @@ export function StudentAssessmentsPage() {
                       {isDraft ? 'Rascunho — continuar' : 'Concluída'}
                     </Badge>
                   </Link>
+                  {!isDraft && (
+                    <Link
+                      to={buildAssessmentReportPath(assessment.id)}
+                      aria-label="Relatório em PDF"
+                      title="Relatório em PDF"
+                      className="flex h-11 w-11 items-center justify-center rounded-full text-text-primary hover:bg-surface-high"
+                    >
+                      <Icon name="picture_as_pdf" className="text-[22px]" />
+                    </Link>
+                  )}
                   <IconButton
                     icon={isDeleting ? 'progress_activity' : 'delete'}
                     label="Excluir avaliação"
@@ -134,7 +147,10 @@ export function StudentAssessmentsPage() {
         </Card>
       )}
       {authStatus === 'authenticated' && loadState === 'ready' && assessments.length > 0 && (
-        <PosturalComparison assessments={assessments} />
+        <div className="mt-6 flex flex-col gap-6">
+          <BodyEvolution assessments={assessments} />
+          <PosturalComparison assessments={assessments} />
+        </div>
       )}
     </div>
   )

@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/navigation/PageHeader'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StudentAdherenceCard } from '@/features/workouts/components/StudentAdherenceCard'
+import { WeeklyVolumeChart } from '@/features/workouts/components/WeeklyVolumeChart'
 import { useAuthUser } from '@/lib/supabase/useAuthUser'
 import { studentRepository } from '../repositories/studentRepository'
 import type { Student } from '@/types/domain'
@@ -87,6 +88,9 @@ export function StudentDetailPage() {
             studentName={student.name}
             highlightSessionId={highlightSessionId}
           />
+          <div className="mb-4">
+            <WeeklyVolumeChart studentId={student.id} />
+          </div>
 
           <Card className="mb-4">
             <Link

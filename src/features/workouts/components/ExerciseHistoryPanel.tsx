@@ -1,3 +1,4 @@
+import { LineChart } from '@/components/charts/LineChart'
 import {
   describeHistorySets,
   formatRelativeDay,
@@ -45,7 +46,18 @@ export function ExerciseHistoryPanel({ exerciseId, exerciseName }: ExerciseHisto
       </p>
     )
 
+  const loadPoints = sessions
+    .filter((session) => session.topWeightKg !== null)
+    .map((session) => ({ date: session.completedAt, value: session.topWeightKg as number }))
+
   return (
+    <>
+    {loadPoints.length >= 2 && (
+      <div className="mb-3">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-text-secondary">Maior carga por treino</p>
+        <LineChart points={loadPoints} label={`Maior carga — ${exerciseName}`} unit="kg" height={130} />
+      </div>
+    )}
     <ul className="flex flex-col gap-2" aria-label={`Histórico de carga — ${exerciseName}`}>
       {sessions.map((session) => (
         <li
@@ -76,5 +88,6 @@ export function ExerciseHistoryPanel({ exerciseId, exerciseName }: ExerciseHisto
         </li>
       ))}
     </ul>
+    </>
   )
 }

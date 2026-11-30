@@ -304,3 +304,13 @@ html:not(.icons-ready) .material-symbols-outlined {
     scroll-behavior: auto !important;
   }
 }
+
+/* Relatório da avaliação (AssessmentReportPage): fundo branco na tela e na impressão. */
+html.print-light body { background: #fff; }
+html.print-light body::before { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .no-print { display: none !important; }
+  html.print-light .report { padding: 0; max-width: none; }
+  .break-inside-avoid { break-inside: avoid; }
+}

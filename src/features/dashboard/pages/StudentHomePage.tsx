@@ -1,3 +1,4 @@
+import { WeeklyVolumeChart } from '@/features/workouts/components/WeeklyVolumeChart'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/app/router/routes'
 import { ErrorState } from '@/components/feedback/ErrorState'
@@ -144,6 +145,8 @@ export function StudentHomePage() {
           </div>
           <Icon name="chevron_right" className="text-text-secondary" />
         </Link>
+
+        <WeeklyVolumeChart studentId={currentStudentId} title="Seu volume por semana" />
 
         <div className="grid grid-cols-1 gap-4">
           <Link

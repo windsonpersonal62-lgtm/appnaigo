@@ -89,8 +89,8 @@ export function PosturalAssessmentFlow({
 
   const { status: modelStatus, detect } = usePoseLandmarker()
   const analyzer = useMemo(
-    () => createPosturalPhotoAnalyzer({ assessmentId, detect }),
-    [assessmentId, detect],
+    () => createPosturalPhotoAnalyzer({ assessmentId, studentId, detect }),
+    [assessmentId, studentId, detect],
   )
   const previewUrls = usePreviewUrls(pending)
   const { status: correctiveStatus, suggestions, errorMessage: correctiveError } =

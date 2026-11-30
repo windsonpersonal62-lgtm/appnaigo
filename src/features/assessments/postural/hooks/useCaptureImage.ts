@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadPhoto } from '@/lib/storage/photoStorage'
+import { signedPosturalPhotoUrl } from '../services/posturalPhotoCloud'
 import type { PosturalCapture } from '../domain/posturalAssessment.types'
 
 export interface CaptureImage {
@@ -19,19 +20,25 @@ export interface CaptureImage {
 export function useCaptureImage(capture: PosturalCapture | undefined): CaptureImage | undefined {
   const captureId = capture?.id
   const reference = capture?.imageReference
+  const cloudPath = capture?.cloudPath
   const [image, setImage] = useState<CaptureImage | undefined>()
 
   useEffect(() => {
     setImage(undefined)
 
     const storageKey = reference
-    if (!storageKey) return
+    if (!storageKey && !cloudPath) return
 
     let cancelled = false
     let objectUrl: string | undefined
 
-    async function load(key: string): Promise<void> {
-      const blob = await loadPhoto(key)
+    async function load(key: string | undefined): Promise<void> {
+      // Primeiro o aparelho (rápido, offline); se não está aqui — outro celular, o aluno —, a nuvem.
+      let blob = key ? await loadPhoto(key) : undefined
+      if (!blob && cloudPath) {
+        const url = await signedPosturalPhotoUrl(cloudPath)
+        if (url) blob = await fetch(url).then((r) => (r.ok ? r.blob() : undefined)).catch(() => undefined)
+      }
       if (!blob || cancelled) return
 
       const bitmap = await createImageBitmap(blob)
@@ -51,7 +58,7 @@ export function useCaptureImage(capture: PosturalCapture | undefined): CaptureIm
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [reference, captureId])
+  }, [reference, cloudPath, captureId])
 
   return image
 }

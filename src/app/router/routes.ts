@@ -3,6 +3,7 @@ export const ROUTES = {
   login: '/login',
   forgotPassword: '/esqueci-senha',
   resetPassword: '/redefinir-senha',
+  assessmentReport: '/relatorio/avaliacao/:assessmentId',
   student: {
     home: '/aluno/inicio',
     workouts: '/aluno/treinos',
@@ -100,4 +101,8 @@ export function buildExerciseDetailPath(exerciseId: string): string {
 
 export function buildWorkoutBuilderPath(studentId: string): string {
   return `/personal/alunos/${studentId}/treino`
+}
+
+export function buildAssessmentReportPath(assessmentId: string): string {
+  return `/relatorio/avaliacao/${assessmentId}`
 }

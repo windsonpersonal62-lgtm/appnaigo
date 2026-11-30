@@ -10,6 +10,8 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { ROUTES } from './routes'
 import { RequireRole } from './RequireRole'
 
+const AssessmentReportPage = lazyPage(() => import('@/features/assessments/physical/pages/AssessmentReportPage'), (m) => m.AssessmentReportPage)
+
 /**
  * Cada tela (fora login/senha) vira um pedaço próprio do bundle, baixado só quando a pessoa abre a
  * rota: o aluno não carrega o construtor de treino do personal, nem a avaliação postural (MediaPipe).
@@ -57,6 +59,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.login, element: <LoginPage /> },
       { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
       { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
+      { path: ROUTES.assessmentReport, element: <AssessmentReportPage /> },
     ],
   },
   {

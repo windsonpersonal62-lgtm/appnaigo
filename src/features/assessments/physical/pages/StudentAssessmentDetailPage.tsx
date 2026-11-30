@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom'
+import { buildAssessmentReportPath } from '@/app/router/routes'
+import { Icon } from '@/components/ui/Icon'
 import { useParams } from 'react-router-dom'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { LoadingState } from '@/components/feedback/LoadingState'
@@ -38,7 +41,20 @@ export function StudentAssessmentDetailPage() {
 
   return (
     <div className="mx-auto max-w-container-max px-margin-mobile py-8 md:px-margin-desktop">
-      <PageHeader eyebrow="Detalhe" title="Avaliação física" />
+      <PageHeader
+        eyebrow="Detalhe"
+        title="Avaliação física"
+        actions={
+          assessmentId && (
+            <Link
+              to={buildAssessmentReportPath(assessmentId)}
+              className="cta-gradient inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-action-primary-foreground"
+            >
+              <Icon name="picture_as_pdf" className="text-[20px]" /> Relatório PDF
+            </Link>
+          )
+        }
+      />
 
       {status === 'loading' && <LoadingState label="Carregando avaliação…" />}
       {status === 'error' && (

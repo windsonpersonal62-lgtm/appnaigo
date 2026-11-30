@@ -1,3 +1,4 @@
+import { BodyEvolution } from '../components/BodyEvolution'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buildStudentAssessmentDetailPath, ROUTES } from '@/app/router/routes'
@@ -72,6 +73,7 @@ export function StudentMyAssessmentsPage() {
         />
       ) : (
         <div className="flex flex-col gap-4">
+          <BodyEvolution assessments={assessments} />
           {assessments.map((a) => {
             const date = new Date(a.createdAt).toLocaleDateString('pt-BR')
             const peso = a.biometrics?.weightKg
