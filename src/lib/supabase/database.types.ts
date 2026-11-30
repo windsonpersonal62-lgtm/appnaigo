@@ -723,6 +723,7 @@ export type Database = {
           id: string
           notes: string
           objective: string
+          periodization: Json | null
           published_at: string | null
           status: string
           student_id: string
@@ -736,6 +737,7 @@ export type Database = {
           id?: string
           notes?: string
           objective?: string
+          periodization?: Json | null
           published_at?: string | null
           status: string
           student_id: string
@@ -749,6 +751,7 @@ export type Database = {
           id?: string
           notes?: string
           objective?: string
+          periodization?: Json | null
           published_at?: string | null
           status?: string
           student_id?: string
@@ -766,6 +769,53 @@ export type Database = {
           },
           {
             foreignKeyName: "workout_plans_trainer_id_fkey"
+            columns: ["trainer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_templates: {
+        Row: {
+          created_at: string
+          divisions: Json
+          id: string
+          name: string
+          notes: string
+          objective: string
+          periodization: Json | null
+          trainer_id: string
+          updated_at: string
+          weekly_frequency: number | null
+        }
+        Insert: {
+          created_at?: string
+          divisions: Json
+          id?: string
+          name: string
+          notes?: string
+          objective?: string
+          periodization?: Json | null
+          trainer_id?: string
+          updated_at?: string
+          weekly_frequency?: number | null
+        }
+        Update: {
+          created_at?: string
+          divisions?: Json
+          id?: string
+          name?: string
+          notes?: string
+          objective?: string
+          periodization?: Json | null
+          trainer_id?: string
+          updated_at?: string
+          weekly_frequency?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_templates_trainer_id_fkey"
             columns: ["trainer_id"]
             isOneToOne: false
             referencedRelation: "profiles"

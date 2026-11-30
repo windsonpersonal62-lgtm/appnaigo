@@ -1,3 +1,4 @@
+import type { Periodization } from './periodization'
 /** Prescrição de um exercício dentro de uma sessão de treino. */
 export interface WorkoutExerciseEntry {
   /** Id no catálogo de exercícios (`public/data/exercises.json`), ex.: "0025". */
@@ -52,6 +53,8 @@ export interface WorkoutPlan {
   weeklyFrequency: number | null
   notes: string
   divisions: WorkoutDivision[]
+  /** Mesociclo (fases semanais). `null` = ficha sem periodização. */
+  periodization?: Periodization | null
   createdAt: string
   updatedAt: string
   /**

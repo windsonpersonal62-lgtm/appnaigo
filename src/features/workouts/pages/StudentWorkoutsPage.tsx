@@ -1,3 +1,4 @@
+import { currentPhase } from '../domain/periodization'
 import { Link } from 'react-router-dom'
 import { buildWorkoutDetailPath } from '@/app/router/routes'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -19,6 +20,7 @@ function formatDate(isoDate: string): string {
 export function StudentWorkoutsPage() {
   const { status, program, errorMessage } = useStudentProgram()
   const plan = program?.plan
+  const phase = currentPhase(plan?.periodization)
   const sessions = program?.sessions ?? []
 
   return (
@@ -47,6 +49,24 @@ export function StudentWorkoutsPage() {
           title="Nenhum treino publicado ainda"
           description="Assim que seu personal publicar sua ficha, ela aparece aqui."
         />
+      )}
+
+      {status === 'ready' && plan && phase && (
+        <Card tone="elevated" className="mb-4 flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-action-primary text-action-primary-foreground">
+            <span className="text-[10px] font-semibold uppercase leading-none">Sem.</span>
+            <span className="font-display text-2xl font-bold leading-none">{phase.weekNumber}</span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-secondary">
+              Semana {phase.weekNumber} de {phase.totalWeeks}
+            </p>
+            <p className="font-display text-lg font-bold text-text-primary">{phase.week.label}</p>
+            <p className="text-sm text-text-secondary">
+              {phase.isDeload ? 'Carga leve para recuperar. Sem ir à falha.' : `Faixa da semana: ${phase.week.reps} repetições.`}
+            </p>
+          </div>
+        </Card>
       )}
 
       {status === 'ready' && plan && (plan.objective || plan.weeklyFrequency || plan.notes) && (

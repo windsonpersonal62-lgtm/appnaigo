@@ -1,3 +1,5 @@
+import { currentPhase } from '../domain/periodization'
+import { LoadSuggestionLine } from '../components/LoadSuggestionLine'
 import { useState } from 'react'
 import { RestTimer, type RestState } from '../components/RestTimer'
 import { SwapExerciseSheet } from '../components/SwapExerciseSheet'
@@ -75,6 +77,7 @@ export function WorkoutDetailPage() {
   const { status, catalog, errorMessage } = useExerciseCatalog()
   const { status: programStatus, program, errorMessage: programErrorMessage } = useStudentProgram()
   const workout = program?.sessions.find((session) => session.id === workoutId) ?? null
+  const phase = currentPhase(program?.plan.periodization)
 
   const execution = useWorkoutExecution({
     divisionKey: workoutId,
@@ -201,14 +204,14 @@ export function WorkoutDetailPage() {
                 </Button>
               </>
             ) : (
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-bold text-text-primary">Pronto para treinar?</p>
                   <p className="text-sm text-text-secondary">
                     Registre carga e repetições série por série.
                   </p>
                 </div>
-                <Button
+                <Button fullWidth
                   onClick={() => void execution.start()}
                   disabled={execution.status === 'loading'}
                 >
@@ -239,6 +242,19 @@ export function WorkoutDetailPage() {
                         setRest({ endsAt: Date.now() + seconds * 1000, totalSeconds: seconds, label: group.exerciseName })
                       }
                     }}
+                    suggestion={(() => {
+                      const ex = catalog.exercises.find((e) => e.id === group.exerciseId)
+                      return ex ? (
+                        <LoadSuggestionLine
+                          exerciseId={group.exerciseId}
+                          prescribedReps={group.prescription.reps}
+                          equipment={ex.equipment}
+                          bodyPart={ex.bodyPart}
+                          phase={phase}
+                          currentLogId={execution.session?.id}
+                        />
+                      ) : null
+                    })()}
                     onSkip={(value) =>
                       void execution.adjust({ skip: { exerciseId: group.replacedExerciseId ?? group.exerciseId, value } })
                     }

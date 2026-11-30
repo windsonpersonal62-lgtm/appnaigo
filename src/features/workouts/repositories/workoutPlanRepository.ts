@@ -1,3 +1,4 @@
+import { normalizePeriodization } from '../domain/periodization'
 import { getSupabase } from '@/lib/supabase/client'
 import type { Database, Json } from '@/lib/supabase/database.types'
 import type { WorkoutDivision, WorkoutPlan } from '../domain/workout.types'
@@ -27,6 +28,7 @@ function toDomain(row: WorkoutPlanRow, studentName: string, publishedAt?: string
     weeklyFrequency: row.weekly_frequency,
     notes: row.notes,
     divisions: row.divisions,
+    periodization: normalizePeriodization(row.periodization),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     publishedAt: publishedAt ?? row.published_at ?? undefined,
@@ -45,6 +47,7 @@ function toPayload(plan: WorkoutPlan, trainerId: string, status: WorkoutPlanStat
     // `WorkoutDivision[]` não tem index signature, então o TS não o vê como subtipo de `Json`
     // mesmo sendo serializável — mesmo cast de `correctivePlanRepository.ts`.
     divisions: plan.divisions as unknown as Json,
+    periodization: (plan.periodization ?? null) as unknown as Json,
     updated_at: now,
     published_at: status === 'published' ? now : null,
   }

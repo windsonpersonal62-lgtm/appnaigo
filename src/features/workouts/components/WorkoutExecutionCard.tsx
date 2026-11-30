@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { AskTrainerPanel } from '@/features/chat/components/AskTrainerPanel'
@@ -18,6 +18,8 @@ interface WorkoutExecutionCardProps {
    * `logId` é a execução (`workout_logs.id`) — `messages.context_id` é `uuid` e o id do exercício
    * do catálogo (`'0025'`) não serve.
    */
+  /** Sugestão de carga do dia (progressão), renderizada logo abaixo da última carga. */
+  suggestion?: ReactNode
   /** Pular este exercício nesta sessão (ou desfazer). */
   onSkip?: (skipped: boolean) => void
   /** Abrir a troca do exercício por outro. */
@@ -49,7 +51,7 @@ const FIELD_CLASS =
   'min-h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3 py-2 text-center font-body text-base text-text-primary transition-colors focus:border-action-primary focus:outline-none focus:ring-2 focus:ring-action-primary/20'
 
 /** Um exercício em execução: a prescrição no topo e uma linha por série. */
-export function WorkoutExecutionCard({ group, onChange, onSkip, onSwap, askTrainer }: WorkoutExecutionCardProps) {
+export function WorkoutExecutionCard({ group, onChange, onSkip, onSwap, suggestion, askTrainer }: WorkoutExecutionCardProps) {
   const [historyOpen, setHistoryOpen] = useState(false)
   // A referência do passado é calculada a partir de `group.lastWeight`, que a execução já traz
   // carregado (`useWorkoutExecution.load`) — não há consulta nova aqui.
@@ -89,6 +91,7 @@ export function WorkoutExecutionCard({ group, onChange, onSkip, onSwap, askTrain
             —" só ocuparia espaço e pareceria erro.
           */}
           {lastLine && <p className="mt-2 text-sm font-bold text-action-primary">{lastLine}</p>}
+          {suggestion}
         </div>
 
         <button

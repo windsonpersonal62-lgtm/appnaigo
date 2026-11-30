@@ -1,3 +1,4 @@
+import { PlanCyclePanel } from '../components/PlanCyclePanel'
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ErrorState } from '@/components/feedback/ErrorState'
@@ -165,6 +166,8 @@ export function WorkoutBuilderPage() {
               />
             </div>
           </Card>
+
+          <PlanCyclePanel plan={plan} updatePlan={updatePlan} />
 
           <Tabs
             value={divisaoAtiva}
