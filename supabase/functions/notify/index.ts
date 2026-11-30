@@ -42,8 +42,8 @@ Deno.serve(async (req) => {
   const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } })
 
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>
-  let recipient: string | null = null
-  let push: Push | null = null
+  let recipient: string
+  let push: Push
 
   if (body.type === 'test') {
     recipient = me.user.id
