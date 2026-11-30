@@ -1,3 +1,4 @@
+import { AppSettingsCard } from '../components/AppSettingsCard'
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import {
@@ -64,8 +65,11 @@ export function StudentAccountPage() {
     <main className="flex flex-1 flex-col gap-6 px-margin-mobile py-8">
       <header className="space-y-1">
         <h1 className="font-display text-2xl font-bold uppercase text-text-primary">Minha conta</h1>
-        <p className="text-sm text-text-secondary">Entrar com Face ID ou digital</p>
       </header>
+
+      <AppSettingsCard />
+
+      <h2 className="-mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-text-secondary">Entrar com Face ID ou digital</h2>
 
       {status === 'loading' && <p className="text-sm text-text-secondary">Carregando…</p>}
 

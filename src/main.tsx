@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 // globals.css PRIMEIRO: ele declara a ordem das camadas (@layer) antes de qualquer outro CSS.
 import './styles/globals.css'
 import { App } from './App'
+import { registerServiceWorker } from './lib/push'
 
 // Libera os ícones só quando a fonte local carregou (ver globals.css). Sem fonte, ficam invisíveis
 // em vez de mostrar o nome por extenso.
@@ -23,3 +24,5 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>,
 )
+
+registerServiceWorker()

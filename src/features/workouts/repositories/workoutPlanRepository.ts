@@ -1,3 +1,4 @@
+import { notify } from '@/lib/push'
 import { normalizePeriodization } from '../domain/periodization'
 import { getSupabase } from '@/lib/supabase/client'
 import type { Database, Json } from '@/lib/supabase/database.types'
@@ -125,6 +126,7 @@ export const workoutPlanRepository = {
       (row) => row.status === 'draft',
     )
     if (!draftRow) throw new Error('A ficha foi publicada, mas o servidor não devolveu o rascunho.')
+    notify({ type: 'plan_published', student_id: plan.studentId })
     return toDomain(draftRow, plan.studentName, now)
   },
 }

@@ -1,3 +1,4 @@
+import { notify } from '@/lib/push'
 import { generateId } from '@/lib/generateId'
 import { getSupabase } from '@/lib/supabase/client'
 import type { Database } from '@/lib/supabase/database.types'
@@ -213,6 +214,7 @@ export const chatRepository = {
       .select('*')
       .single()
     if (error) throw error
+    notify({ type: 'message', message_id: (data as MessageRow).id })
     return toMessage(data as MessageRow)
   },
 
