@@ -124,3 +124,8 @@ export async function updatePassword(newPassword: string): Promise<void> {
     throw new Error('Não foi possível trocar a senha. Peça um novo link de recuperação.')
   }
 }
+
+/** Encerra a sessão neste aparelho. */
+export async function signOut(): Promise<void> {
+  await getSupabase().auth.signOut()
+}

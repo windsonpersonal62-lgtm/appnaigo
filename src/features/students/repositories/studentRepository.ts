@@ -60,6 +60,27 @@ async function resolveInviteErrorMessage(error: unknown): Promise<string> {
  */
 export const studentRepository = {
   /** Alunos vinculados ao personal logado (RLS filtra por `trainer_id = auth.uid()`). */
+  /** Alunos convidados que ainda não criaram a senha (nunca entraram). */
+  async pendingInviteIds(): Promise<string[]> {
+    const { data, error } = await getSupabase().functions.invoke<{ pending: string[] }>('invite-student', {
+      body: { action: 'pending' },
+    })
+    if (error) throw new Error(await resolveInviteErrorMessage(error))
+    return data?.pending ?? []
+  },
+
+  /** Reenvia o link de criar senha para um convite pendente. */
+  async resendInvite(studentId: string): Promise<void> {
+    const { error } = await getSupabase().functions.invoke('invite-student', { body: { action: 'resend', student_id: studentId } })
+    if (error) throw new Error(await resolveInviteErrorMessage(error))
+  },
+
+  /** Cancela um convite pendente (apaga a conta que nunca foi usada). */
+  async cancelInvite(studentId: string): Promise<void> {
+    const { error } = await getSupabase().functions.invoke('invite-student', { body: { action: 'cancel', student_id: studentId } })
+    if (error) throw new Error(await resolveInviteErrorMessage(error))
+  },
+
   async findAll(): Promise<Student[]> {
     const supabase = getSupabase()
     const { data: studentRows, error } = await supabase.from('students').select('id, trainer_id, status')

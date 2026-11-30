@@ -109,10 +109,12 @@ function SessionDetail({
   sets,
   entries,
   exerciseName,
+  adjustments,
 }: {
   sets: SetLog[]
   entries: WorkoutExerciseEntry[]
   exerciseName: (exerciseId: string) => string
+  adjustments?: AdherenceSession['adjustments']
 }) {
   const detail = buildSessionDetail({ sets, entries, exerciseName })
 
@@ -133,7 +135,13 @@ function SessionDetail({
               ? `Prescrito: ${describePrescription(exercise.prescription)}`
               : 'Fora da ficha publicada atual'}
           </p>
-          {exercise.rows.length === 0 ? (
+          {adjustments?.skipped.includes(exercise.exerciseId) ? (
+            <p className="mt-1 text-sm font-semibold text-warning">Pulado pelo aluno nesta sessão</p>
+          ) : adjustments?.substitutions[exercise.exerciseId] ? (
+            <p className="mt-1 text-sm font-semibold text-action-primary">
+              Trocado pelo aluno por {exerciseName(adjustments.substitutions[exercise.exerciseId])}
+            </p>
+          ) : exercise.rows.length === 0 ? (
             <p className="mt-1 text-sm text-text-secondary">Não registrado nesta sessão</p>
           ) : (
             <ul className="mt-1 flex flex-col gap-0.5">
@@ -213,7 +221,7 @@ function SessionItem({
       </button>
       {open && (
         <div className="border-t border-border p-3">
-          <SessionDetail sets={sets} entries={entries} exerciseName={exerciseName} />
+          <SessionDetail sets={sets} entries={entries} exerciseName={exerciseName} adjustments={session.adjustments} />
         </div>
       )}
     </li>

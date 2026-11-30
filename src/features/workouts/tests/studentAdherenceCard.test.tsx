@@ -72,6 +72,7 @@ const SESSAO: WorkoutLog = {
   startedAt: iso(18, 0),
   completedAt: iso(18, 47),
   notes: '',
+  adjustments: { skipped: [], substitutions: {} },
   createdAt: iso(18, 0),
   updatedAt: iso(18, 47),
 }

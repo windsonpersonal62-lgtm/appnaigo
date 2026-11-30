@@ -42,5 +42,5 @@ export function StudentShell() {
     item.to === ROUTES.student.chat ? { ...item, badgeCount: isInChat ? 0 : count } : item,
   )
 
-  return <RoleShell navItems={navItems} sidebarSubtitle="ÁREA DO ALUNO" switchTo="trainer" />
+  return <RoleShell navItems={navItems} sidebarSubtitle="ÁREA DO ALUNO" />
 }

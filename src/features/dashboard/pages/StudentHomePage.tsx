@@ -145,20 +145,13 @@ export function StudentHomePage() {
           <Icon name="chevron_right" className="text-text-secondary" />
         </Link>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Link
             to={ROUTES.student.nutrition}
             className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4 transition-colors hover:bg-surface-elevated"
           >
             <Icon name="restaurant" className="text-action-primary" />
             <span className="font-mono text-xs text-text-primary">Plano Alimentar</span>
-          </Link>
-          <Link
-            to={ROUTES.student.billing}
-            className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4 transition-colors hover:bg-surface-elevated"
-          >
-            <Icon name="payments" className="text-action-primary" />
-            <span className="font-mono text-xs text-text-primary">Financeiro</span>
           </Link>
         </div>
       </div>

@@ -40,6 +40,8 @@ export interface AdherenceSession {
   volumeKg: number
   /** Medida de `startedAt` a `completedAt`; `null` enquanto a sessão não fechou. */
   durationMinutes: number | null
+  /** O que o aluno pulou ou trocou nesta sessão. */
+  adjustments: { skipped: string[]; substitutions: Record<string, string> }
 }
 
 /** Soma `reps × carga` das séries marcadas como feitas, arredondada a 1 casa (dízima de float). */
@@ -103,6 +105,7 @@ export function buildAdherenceSessions(input: {
         setsPrescribed: division ? prescribedSetsFor(division.entries) : null,
         volumeKg: volumeFromSets(sets),
         durationMinutes: sessionDurationMinutes(log),
+        adjustments: log.adjustments ?? { skipped: [], substitutions: {} },
       }
     })
 }

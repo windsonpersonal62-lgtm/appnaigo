@@ -37,6 +37,28 @@ export interface ExecutionExerciseGroup {
   /** Última vez que o aluno concluiu este exercício; `null` quando é a primeira. */
   lastWeight: LastWeightEntry | null
   rows: ExecutionSetRow[]
+  /** Id prescrito pelo personal quando o aluno trocou o exercício nesta sessão. */
+  replacedExerciseId?: string
+  /** O aluno pulou este exercício nesta sessão (não conta no progresso). */
+  skipped?: boolean
+}
+
+/**
+ * Aplica os ajustes da sessão sobre a prescrição: troca o `exerciseId` dos substituídos (as séries
+ * passam a ser gravadas com o id do substituto) e marca os pulados. A ficha em si não muda.
+ */
+export function applyAdjustments(
+  entries: WorkoutExerciseEntry[],
+  adjustments: { skipped: string[]; substitutions: Record<string, string> } | undefined,
+): { entry: WorkoutExerciseEntry; replacedExerciseId?: string; skipped: boolean }[] {
+  return entries.map((entry) => {
+    const substitute = adjustments?.substitutions[entry.exerciseId]
+    return {
+      entry: substitute ? { ...entry, exerciseId: substitute } : entry,
+      replacedExerciseId: substitute ? entry.exerciseId : undefined,
+      skipped: adjustments?.skipped.includes(entry.exerciseId) ?? false,
+    }
+  })
 }
 
 /** Identidade da série na tela — a mesma chave do índice único de `set_logs`. */
@@ -175,7 +197,8 @@ export function toSetDraft(input: {
 
 /** Quantas séries estão marcadas como feitas / quantas existem — o progresso no topo da tela. */
 export function countDone(groups: ExecutionExerciseGroup[]): { done: number; total: number } {
-  return groups.reduce(
+  // Exercício pulado sai da conta: não é "série prescrita não feita", foi uma decisão da sessão.
+  return groups.filter((group) => !group.skipped).reduce(
     (acc, group) => ({
       done: acc.done + group.rows.filter((row) => row.done).length,
       total: acc.total + group.rows.length,

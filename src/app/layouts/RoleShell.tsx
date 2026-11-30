@@ -3,24 +3,22 @@ import { BottomNavigation, type NavItem } from '@/components/navigation/BottomNa
 import { Sidebar } from '@/components/navigation/Sidebar'
 import { TopBar } from '@/components/navigation/TopBar'
 import { IconButton } from '@/components/ui/IconButton'
-import { useRole } from '@/app/providers/useRole'
 import { ROUTES } from '@/app/router/routes'
-import type { Role } from '@/types/domain'
+import { signOut } from '@/lib/supabase/auth'
 
 type RoleShellProps = {
   navItems: NavItem[]
   sidebarSubtitle: string
-  switchTo: Role
 }
 
 /** Shell com navegação (Sidebar no desktop, BottomNavigation no mobile) para as áreas Aluno e Personal. */
-export function RoleShell({ navItems, sidebarSubtitle, switchTo }: RoleShellProps) {
-  const { setRole } = useRole()
+export function RoleShell({ navItems, sidebarSubtitle }: RoleShellProps) {
   const navigate = useNavigate()
 
-  function handleSwitchRole(): void {
-    setRole(switchTo)
-    navigate(ROUTES.login)
+  async function handleSignOut(): Promise<void> {
+    if (!window.confirm('Sair da sua conta neste aparelho?')) return
+    await signOut()
+    navigate(ROUTES.login, { replace: true })
   }
 
   return (
@@ -37,9 +35,9 @@ export function RoleShell({ navItems, sidebarSubtitle, switchTo }: RoleShellProp
             title="Windson Wood Personal"
             actions={
               <IconButton
-                icon="switch_account"
-                label="Trocar papel (mock)"
-                onClick={handleSwitchRole}
+                icon="logout"
+                label="Sair"
+                onClick={() => void handleSignOut()}
               />
             }
           />

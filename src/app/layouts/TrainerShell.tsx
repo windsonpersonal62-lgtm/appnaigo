@@ -42,6 +42,6 @@ export function TrainerShell() {
   )
 
   return (
-    <RoleShell navItems={navItems} sidebarSubtitle="ELITE TRAINING SYSTEM" switchTo="student" />
+    <RoleShell navItems={navItems} sidebarSubtitle="ÁREA DO PERSONAL" />
   )
 }

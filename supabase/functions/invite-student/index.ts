@@ -95,12 +95,51 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Só um personal pode convidar alunos.' }, 403)
   }
 
-  let payload: InviteStudentPayload | null
-  try {
-    payload = parsePayload(await req.json())
-  } catch {
-    payload = null
+  const body: Record<string, unknown> = await req
+    .json()
+    .then((value: unknown) => (value && typeof value === 'object' ? (value as Record<string, unknown>) : {}))
+    .catch(() => ({}))
+
+  const admin0 = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+  const siteUrl = req.headers.get('origin') ?? Deno.env.get('SITE_URL') ?? 'https://windsonwoodpersonal.com.br'
+
+  // Gestão de convites pendentes. O vínculo é conferido com o cliente DE QUEM CHAMOU: a RLS de
+  // `students` só devolve aluno deste personal, então não dá para mexer em aluno de outro.
+  if (body.action === 'pending') {
+    const { data: mine, error } = await callerClient.from('students').select('id')
+    if (error) return jsonResponse({ error: error.message }, 400)
+    const pending: string[] = []
+    for (const row of mine ?? []) {
+      const { data } = await admin0.auth.admin.getUserById(row.id)
+      if (data.user && !data.user.last_sign_in_at) pending.push(row.id)
+    }
+    return jsonResponse({ pending }, 200)
   }
+  if (body.action === 'resend' || body.action === 'cancel') {
+    const studentId = typeof body.student_id === 'string' ? body.student_id : ''
+    const { data: link } = await callerClient.from('students').select('id').eq('id', studentId).maybeSingle()
+    if (!link) return jsonResponse({ error: 'Aluno não encontrado entre os seus.' }, 404)
+    const { data: target } = await admin0.auth.admin.getUserById(studentId)
+    if (!target.user?.email) return jsonResponse({ error: 'Aluno não encontrado.' }, 404)
+    if (target.user.last_sign_in_at) {
+      return jsonResponse({ error: 'Este aluno já entrou no app — o convite já foi usado.' }, 409)
+    }
+    if (body.action === 'cancel') {
+      const { error } = await admin0.auth.admin.deleteUser(studentId)
+      if (error) return jsonResponse({ error: error.message }, 400)
+      return jsonResponse({ cancelled: studentId }, 200)
+    }
+    // Reenvio: link novo de "criar senha" (o convite original vale 1 hora e só uma vez).
+    const { error } = await callerClient.auth.resetPasswordForEmail(target.user.email, {
+      redirectTo: `${siteUrl}/redefinir-senha`,
+    })
+    if (error) return jsonResponse({ error: error.message }, 400)
+    return jsonResponse({ resent: studentId }, 200)
+  }
+
+  const payload: InviteStudentPayload | null = parsePayload(body)
   if (!payload) {
     return jsonResponse({ error: 'Informe um e-mail válido e o nome completo do aluno.' }, 400)
   }

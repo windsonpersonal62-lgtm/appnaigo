@@ -8,6 +8,7 @@ import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { ROUTES } from './routes'
+import { RequireRole } from './RequireRole'
 
 /**
  * Cada tela (fora login/senha) vira um pedaço próprio do bundle, baixado só quando a pessoa abre a
@@ -44,7 +45,6 @@ const PosturalCorrectionPage = lazyPage(() => import('@/features/workouts/pages/
 const ExerciseLibraryPage = lazyPage(() => import('@/features/workouts/pages/ExerciseLibraryPage'), (m) => m.ExerciseLibraryPage)
 const WorkoutBuilderPage = lazyPage(() => import('@/features/workouts/pages/WorkoutBuilderPage'), (m) => m.WorkoutBuilderPage)
 const NutritionPlanPage = lazyPage(() => import('@/features/nutrition/pages/NutritionPlanPage'), (m) => m.NutritionPlanPage)
-const BillingPage = lazyPage(() => import('@/features/billing/pages/BillingPage'), (m) => m.BillingPage)
 const ChatPage = lazyPage(() => import('@/features/chat/pages/ChatPage'), (m) => m.ChatPage)
 const TrainerSchedulePage = lazyPage(() => import('@/features/schedule/pages/TrainerSchedulePage'), (m) => m.TrainerSchedulePage)
 const TrainerInboxPage = lazyPage(() => import('@/features/chat/pages/TrainerInboxPage'), (m) => m.TrainerInboxPage)
@@ -60,7 +60,11 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <StudentShell />,
+    element: (
+      <RequireRole role="student">
+        <StudentShell />
+      </RequireRole>
+    ),
     children: [
       { path: ROUTES.student.home, element: <StudentHomePage /> },
       { path: ROUTES.student.workouts, element: <StudentWorkoutsPage /> },
@@ -76,13 +80,17 @@ export const router = createBrowserRouter([
         path: ROUTES.student.chat,
         element: <ChatPage selfRole="student" counterpartName="Trainer Wood" />,
       },
-      { path: ROUTES.student.billing, element: <BillingPage /> },
+      // Financeiro escondido até a Etapa 6 (pagamentos reais): os dados eram inventados.
       { path: ROUTES.student.account, element: <StudentAccountPage /> },
     ],
   },
   {
     // Shell próprio do personal: ele carrega o badge global de não lidas (ver TrainerShell).
-    element: <TrainerShell />,
+    element: (
+      <RequireRole role="trainer">
+        <TrainerShell />
+      </RequireRole>
+    ),
     children: [
       { path: ROUTES.trainer.dashboard, element: <PersonalDashboardPage /> },
       { path: ROUTES.trainer.students, element: <StudentsListPage /> },

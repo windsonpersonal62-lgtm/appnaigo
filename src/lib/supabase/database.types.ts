@@ -664,6 +664,7 @@ export type Database = {
       }
       workout_logs: {
         Row: {
+          adjustments: Json
           completed_at: string | null
           created_at: string
           division_key: string
@@ -675,6 +676,7 @@ export type Database = {
           workout_plan_id: string | null
         }
         Insert: {
+          adjustments?: Json
           completed_at?: string | null
           created_at?: string
           division_key: string
@@ -686,6 +688,7 @@ export type Database = {
           workout_plan_id?: string | null
         }
         Update: {
+          adjustments?: Json
           completed_at?: string | null
           created_at?: string
           division_key?: string

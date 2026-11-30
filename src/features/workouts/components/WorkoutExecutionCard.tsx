@@ -18,6 +18,10 @@ interface WorkoutExecutionCardProps {
    * `logId` é a execução (`workout_logs.id`) — `messages.context_id` é `uuid` e o id do exercício
    * do catálogo (`'0025'`) não serve.
    */
+  /** Pular este exercício nesta sessão (ou desfazer). */
+  onSkip?: (skipped: boolean) => void
+  /** Abrir a troca do exercício por outro. */
+  onSwap?: () => void
   askTrainer?: {
     workoutLabel: string
     logId: string | null
@@ -45,17 +49,36 @@ const FIELD_CLASS =
   'min-h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3 py-2 text-center font-body text-base text-text-primary transition-colors focus:border-action-primary focus:outline-none focus:ring-2 focus:ring-action-primary/20'
 
 /** Um exercício em execução: a prescrição no topo e uma linha por série. */
-export function WorkoutExecutionCard({ group, onChange, askTrainer }: WorkoutExecutionCardProps) {
+export function WorkoutExecutionCard({ group, onChange, onSkip, onSwap, askTrainer }: WorkoutExecutionCardProps) {
   const [historyOpen, setHistoryOpen] = useState(false)
   // A referência do passado é calculada a partir de `group.lastWeight`, que a execução já traz
   // carregado (`useWorkoutExecution.load`) — não há consulta nova aqui.
   const lastLine = describeLastWeight(group.lastWeight)
+
+  if (group.skipped) {
+    return (
+      <Card tone="surface" className="flex items-center justify-between gap-3 opacity-70">
+        <div className="min-w-0">
+          <p className="truncate font-semibold text-text-primary line-through decoration-text-secondary/60">{group.exerciseName}</p>
+          <p className="text-sm text-text-secondary">Pulado neste treino</p>
+        </div>
+        {onSkip && (
+          <button type="button" onClick={() => onSkip(false)} className="min-h-11 shrink-0 rounded-full border border-border px-4 text-sm font-semibold text-text-primary active:scale-95">
+            Desfazer
+          </button>
+        )}
+      </Card>
+    )
+  }
 
   return (
     <Card tone="elevated" className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-bold text-text-primary">{group.exerciseName}</p>
+          {group.replacedExerciseId && (
+            <p className="text-xs font-semibold uppercase tracking-wide text-action-primary">Trocado neste treino</p>
+          )}
           <p className="text-sm text-text-secondary">{prescriptionLine(group.prescription)}</p>
           {group.prescription.notes && (
             <p className="mt-1 text-xs italic text-text-secondary">{group.prescription.notes}</p>
@@ -158,6 +181,23 @@ export function WorkoutExecutionCard({ group, onChange, askTrainer }: WorkoutExe
         de mensagem com o mesmo peso visual do check de série competiria com ele. O painel abre no
         próprio card — enviar mensagem não navega para fora nem interrompe a sessão.
       */}
+      {(onSwap || onSkip) && (
+        <div className="flex gap-2">
+          {onSwap && (
+            <button type="button" onClick={onSwap} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-border text-sm font-semibold text-text-primary active:scale-[0.97]">
+              <Icon name="swap_horiz" className="text-[20px]" />
+              {group.replacedExerciseId ? 'Trocar de novo' : 'Trocar'}
+            </button>
+          )}
+          {onSkip && (
+            <button type="button" onClick={() => onSkip(true)} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-border text-sm font-semibold text-text-secondary active:scale-[0.97]">
+              <Icon name="skip_next" className="text-[20px]" />
+              Pular
+            </button>
+          )}
+        </div>
+      )}
+
       {askTrainer && (
         <AskTrainerPanel
           contextKind="exercise"

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuthUser } from '@/lib/supabase/useAuthUser'
 import {
+  applyAdjustments,
   buildExecutionGroups,
   countDone,
   setKey,
@@ -41,6 +42,11 @@ export interface UseWorkoutExecutionResult {
   complete: () => Promise<void>
   /** Altera uma série e agenda a gravação. Marcar "feita" grava na hora. */
   updateRow: (exerciseId: string, setIndex: number, patch: Partial<ExecutionSetRow>) => void
+  /** Pular/voltar um exercício ou trocar o prescrito por outro, só nesta sessão. */
+  adjust: (change: {
+    skip?: { exerciseId: string; value: boolean }
+    swap?: { from: string; to: string | null }
+  }) => Promise<void>
   /**
    * Grava AGORA tudo que está dentro da janela de debounce e resolve quando o banco confirmou.
    *
@@ -162,8 +168,10 @@ export function useWorkoutExecution({
       }
 
       const current = open ?? closedToday
+      const adjusted = applyAdjustments(currentEntries, current?.adjustments)
+      const effectiveEntries = adjusted.map((item) => item.entry)
 
-      const uniqueExerciseIds = [...new Set(currentEntries.map((entry) => entry.exerciseId))]
+      const uniqueExerciseIds = [...new Set(effectiveEntries.map((entry) => entry.exerciseId))]
       const [savedSets, lastWeightList] = await Promise.all([
         current ? workoutLogRepository.listSets(current.id) : Promise.resolve([]),
         Promise.all(
@@ -180,11 +188,15 @@ export function useWorkoutExecution({
 
       setSession(current)
       const built = buildExecutionGroups({
-        entries: currentEntries,
+        entries: effectiveEntries,
         exerciseName: exerciseNameRef.current,
         savedSets,
         lastWeights,
-      })
+      }).map((group, index) => ({
+        ...group,
+        replacedExerciseId: adjusted[index].replacedExerciseId,
+        skipped: adjusted[index].skipped,
+      }))
       rowsRef.current = new Map(
         built.flatMap((group) =>
           group.rows.map(
@@ -375,6 +387,37 @@ export function useWorkoutExecution({
     }
   }, [userId, flushPendingSaves])
 
+  /**
+   * Pula (ou volta) um exercício, ou troca o prescrito por outro nesta sessão. Descarrega o
+   * auto-save antes (não perder série digitada) e recarrega a tela a partir do banco.
+   */
+  const adjust = useCallback(
+    async (change: { skip?: { exerciseId: string; value: boolean }; swap?: { from: string; to: string | null } }) => {
+      const log = sessionRef.current
+      if (!log || !userId || !divisionKey) return
+      await flushPendingSaves()
+      const next = { skipped: [...log.adjustments.skipped], substitutions: { ...log.adjustments.substitutions } }
+      if (change.skip) {
+        next.skipped = next.skipped.filter((id) => id !== change.skip!.exerciseId)
+        if (change.skip.value) next.skipped.push(change.skip.exerciseId)
+      }
+      if (change.swap) {
+        if (change.swap.to && change.swap.to !== change.swap.from) next.substitutions[change.swap.from] = change.swap.to
+        else delete next.substitutions[change.swap.from]
+      }
+      setSaveStatus('saving')
+      try {
+        const updated = await workoutLogRepository.updateAdjustments(log.id, next)
+        await load(userId, divisionKey, updated)
+        flagSaved()
+      } catch (error: unknown) {
+        setSaveStatus('error')
+        setErrorMessage(error instanceof Error ? error.message : 'Não foi possível ajustar o treino.')
+      }
+    },
+    [userId, divisionKey, flushPendingSaves, load, flagSaved],
+  )
+
   const progress = useMemo(() => countDone(groups), [groups])
   const summary = useMemo(
     () =>
@@ -398,5 +441,6 @@ export function useWorkoutExecution({
     complete,
     updateRow,
     flushPendingSaves,
+    adjust,
   }
 }

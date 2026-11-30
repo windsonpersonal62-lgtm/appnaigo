@@ -23,6 +23,7 @@ function log(overrides: Partial<WorkoutLog> = {}): WorkoutLog {
     startedAt: started,
     completedAt: null,
     notes: '',
+    adjustments: { skipped: [], substitutions: {} },
     createdAt: started,
     updatedAt: started,
     ...overrides,

@@ -27,8 +27,25 @@ export interface WorkoutLog {
   /** `null` = sessão em andamento. É este campo que define `workoutLogStatus`. */
   completedAt: string | null
   notes: string
+  /** O que o aluno pulou ou trocou NESTA sessão (a ficha do personal não muda). */
+  adjustments: SessionAdjustments
   createdAt: string
   updatedAt: string
+}
+
+/** Ajustes da sessão: ids do catálogo pulados e trocas `prescrito → substituto`. */
+export interface SessionAdjustments {
+  skipped: string[]
+  substitutions: Record<string, string>
+}
+
+export function normalizeAdjustments(value: unknown): SessionAdjustments {
+  const v = (value ?? {}) as Partial<SessionAdjustments>
+  return {
+    skipped: Array.isArray(v.skipped) ? v.skipped.filter((x): x is string => typeof x === 'string') : [],
+    substitutions:
+      v.substitutions && typeof v.substitutions === 'object' ? { ...(v.substitutions as Record<string, string>) } : {},
+  }
 }
 
 /** Uma série executada dentro de uma sessão. */

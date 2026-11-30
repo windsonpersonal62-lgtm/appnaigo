@@ -25,7 +25,8 @@
     "build:exercises": "node scripts/build-exercises.mjs",
     "verify": "npm run build && npx vitest run && npx eslint .",
     "hooks:install": "sh scripts/install-git-hooks.sh",
-    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs",
+    "icons": "node scripts/build-icon-font.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.17",

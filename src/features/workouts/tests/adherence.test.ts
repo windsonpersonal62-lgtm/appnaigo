@@ -18,6 +18,7 @@ function log(partial: Partial<WorkoutLog> & Pick<WorkoutLog, 'id' | 'divisionKey
     startedAt: '2026-10-07T12:00:00.000Z',
     completedAt: '2026-10-07T13:00:00.000Z',
     notes: '',
+    adjustments: { skipped: [], substitutions: {} },
     createdAt: '2026-10-07T12:00:00.000Z',
     updatedAt: '2026-10-07T13:00:00.000Z',
     ...partial,

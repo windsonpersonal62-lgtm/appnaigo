@@ -8,6 +8,8 @@ import type {
   SetLogDraft,
   WorkoutLog,
 } from '../domain/workoutLog.types'
+import { normalizeAdjustments, type SessionAdjustments } from '../domain/workoutLog.types'
+
 
 type WorkoutLogRow = Database['public']['Tables']['workout_logs']['Row']
 type SetLogRow = Database['public']['Tables']['set_logs']['Row']
@@ -31,6 +33,7 @@ function toLog(row: WorkoutLogRow): WorkoutLog {
     startedAt: row.started_at,
     completedAt: row.completed_at,
     notes: row.notes,
+    adjustments: normalizeAdjustments(row.adjustments),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -208,6 +211,18 @@ export const workoutLogRepository = {
    * Fecha a sessão. `completed_at` deixa de ser `null`, e é só isso que distingue sessão
    * concluída de sessão em andamento (ver `workoutLogStatus`).
    */
+  /** Grava o que o aluno pulou/trocou nesta sessão (RLS: só o próprio log). */
+  async updateAdjustments(logId: string, adjustments: SessionAdjustments): Promise<WorkoutLog> {
+    const { data, error } = await getSupabase()
+      .from('workout_logs')
+      .update({ adjustments: adjustments as never })
+      .eq('id', logId)
+      .select('*')
+      .single()
+    if (error) throw error
+    return toLog(data as WorkoutLogRow)
+  },
+
   async completeSession(logId: string): Promise<WorkoutLog> {
     const now = new Date().toISOString()
     const { data, error } = await getSupabase()

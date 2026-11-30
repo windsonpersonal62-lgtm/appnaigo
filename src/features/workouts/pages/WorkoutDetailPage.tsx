@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { RestTimer, type RestState } from '../components/RestTimer'
+import { SwapExerciseSheet } from '../components/SwapExerciseSheet'
 import { Link, useParams } from 'react-router-dom'
 import { ROUTES, buildExerciseDetailPath } from '@/app/router/routes'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -66,6 +69,8 @@ function formatDuration(minutes: number | null): string {
 }
 
 export function WorkoutDetailPage() {
+  const [rest, setRest] = useState<RestState | null>(null)
+  const [swapping, setSwapping] = useState<{ prescribedId: string; currentId: string; undoable: boolean } | null>(null)
   const { workoutId } = useParams<{ workoutId: string }>()
   const { status, catalog, errorMessage } = useExerciseCatalog()
   const { status: programStatus, program, errorMessage: programErrorMessage } = useStudentProgram()
@@ -224,9 +229,26 @@ export function WorkoutDetailPage() {
             {executing
               ? execution.groups.map((group) => (
                   <WorkoutExecutionCard
-                    key={group.exerciseId}
+                    key={group.replacedExerciseId ?? group.exerciseId}
                     group={group}
-                    onChange={execution.updateRow}
+                    onChange={(exerciseId, setIndex, patch) => {
+                      execution.updateRow(exerciseId, setIndex, patch)
+                      // Marcou a série como feita → começa o descanso prescrito (60s se o personal não definiu).
+                      if (patch.done === true) {
+                        const seconds = group.prescription.restSeconds || 60
+                        setRest({ endsAt: Date.now() + seconds * 1000, totalSeconds: seconds, label: group.exerciseName })
+                      }
+                    }}
+                    onSkip={(value) =>
+                      void execution.adjust({ skip: { exerciseId: group.replacedExerciseId ?? group.exerciseId, value } })
+                    }
+                    onSwap={() =>
+                      setSwapping({
+                        prescribedId: group.replacedExerciseId ?? group.exerciseId,
+                        currentId: group.exerciseId,
+                        undoable: Boolean(group.replacedExerciseId),
+                      })
+                    }
                     askTrainer={{
                       workoutLabel: workout.name,
                       logId: execution.session?.id ?? null,
@@ -269,6 +291,19 @@ export function WorkoutDetailPage() {
                   )
                 })}
           </div>
+
+          <SwapExerciseSheet
+            current={swapping ? (catalog.exercises.find((e) => e.id === swapping.currentId) ?? null) : null}
+            catalog={catalog.exercises}
+            isUndoable={swapping?.undoable ?? false}
+            onClose={() => setSwapping(null)}
+            onPick={(exercise) => {
+              if (!swapping) return
+              void execution.adjust({ swap: { from: swapping.prescribedId, to: exercise?.id ?? null } })
+              setSwapping(null)
+            }}
+          />
+          {executing && <RestTimer rest={rest} onChange={setRest} />}
 
           <ExerciseAttribution
             attribution={catalog.mediaAttribution}
