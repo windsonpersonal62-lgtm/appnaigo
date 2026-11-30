@@ -67,11 +67,14 @@ Deno.serve(async (req) => {
       url: senderIsTrainer ? '/aluno/chat' : `/personal/chat?aluno=${conv.student_id}`,
       tag: `chat-${conv.student_id}`,
     }
-  } else if (body.type === 'plan_published' && typeof body.student_id === 'string') {
+  } else if ((body.type === 'plan_published' || body.type === 'nutrition_updated') && typeof body.student_id === 'string') {
     const { data: link } = await caller.from('students').select('id, trainer_id').eq('id', body.student_id).maybeSingle()
     if (!link || link.trainer_id !== me.user.id) return json({ error: 'Aluno não encontrado.' }, 404)
     recipient = link.id
-    push = { title: 'Treino atualizado 💪', body: 'Seu personal publicou uma ficha nova. Toque para ver.', url: '/aluno/treinos', tag: 'plan' }
+    push =
+      body.type === 'plan_published'
+        ? { title: 'Treino atualizado 💪', body: 'Seu personal publicou uma ficha nova. Toque para ver.', url: '/aluno/treinos', tag: 'plan' }
+        : { title: 'Plano alimentar atualizado 🥗', body: 'Seu plano alimentar foi atualizado. Toque para ver.', url: '/aluno/plano-alimentar', tag: 'nutrition' }
   } else {
     return json({ error: 'Evento desconhecido.' }, 400)
   }

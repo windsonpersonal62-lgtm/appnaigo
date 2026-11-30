@@ -12,6 +12,8 @@ import { RequireRole } from './RequireRole'
 
 const AssessmentReportPage = lazyPage(() => import('@/features/assessments/physical/pages/AssessmentReportPage'), (m) => m.AssessmentReportPage)
 
+const TrainerNutritionPage = lazyPage(() => import('@/features/nutrition/pages/TrainerNutritionPage'), (m) => m.TrainerNutritionPage)
+
 /**
  * Cada tela (fora login/senha) vira um pedaço próprio do bundle, baixado só quando a pessoa abre a
  * rota: o aluno não carrega o construtor de treino do personal, nem a avaliação postural (MediaPipe).
@@ -105,6 +107,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.trainer.anamnesisDetail, element: <TrainerAnamnesisPage /> },
       { path: ROUTES.trainer.library, element: <ExerciseLibraryPage /> },
       { path: ROUTES.trainer.newWorkout, element: <WorkoutBuilderPage /> },
+      { path: ROUTES.trainer.studentNutrition, element: <TrainerNutritionPage /> },
       { path: ROUTES.trainer.studentWorkoutBuilder, element: <WorkoutBuilderPage /> },
       { path: ROUTES.trainer.chat, element: <TrainerInboxPage /> },
       { path: ROUTES.trainer.schedule, element: <TrainerSchedulePage /> },

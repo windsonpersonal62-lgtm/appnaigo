@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   buildNewAssessmentPath,
   buildStudentAnamnesisListPath,
+  buildStudentNutritionPath,
   buildStudentAssessmentsPath,
   buildWorkoutBuilderPath,
   SESSION_HIGHLIGHT_PARAM,
@@ -10,7 +11,6 @@ import {
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { PageHeader } from '@/components/navigation/PageHeader'
-import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StudentAdherenceCard } from '@/features/workouts/components/StudentAdherenceCard'
 import { WeeklyVolumeChart } from '@/features/workouts/components/WeeklyVolumeChart'
@@ -92,40 +92,33 @@ export function StudentDetailPage() {
             <WeeklyVolumeChart studentId={student.id} />
           </div>
 
-          <Card className="mb-4">
-            <Link
-              to={buildWorkoutBuilderPath(student.id)}
-              className="flex items-center justify-center gap-2 rounded-md bg-action-primary px-6 py-4 text-center font-mono text-sm font-semibold uppercase tracking-wider text-action-primary-foreground hover:opacity-90"
-            >
-              <Icon name="fitness_center" />
-              Montar treino
-            </Link>
-          </Card>
-
-          <Card className="mb-4">
-            <Link
-              to={buildStudentAnamnesisListPath(student.id)}
-              className="flex items-center justify-center gap-2 rounded-md border border-border px-6 py-3 text-center font-mono text-xs font-semibold uppercase tracking-wider text-text-primary hover:bg-surface-elevated"
-            >
-              <Icon name="assignment" />
-              Anamnese
-            </Link>
-          </Card>
-
-          <Card className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              to={buildNewAssessmentPath(student.id)}
-              className="flex-1 rounded-md border border-border px-6 py-3 text-center font-mono text-xs font-semibold uppercase tracking-wider text-text-primary hover:bg-surface-elevated"
-            >
-              Nova avaliação física
-            </Link>
-            <Link
-              to={buildStudentAssessmentsPath(student.id)}
-              className="flex-1 rounded-md border border-border px-6 py-3 text-center font-mono text-xs font-semibold uppercase tracking-wider text-text-primary hover:bg-surface-elevated"
-            >
-              Histórico de avaliações
-            </Link>
-          </Card>
+          {/* Ações do aluno: treino em destaque, o resto em grade de atalhos com ícone. */}
+          <Link
+            to={buildWorkoutBuilderPath(student.id)}
+            className="cta-gradient mb-3 flex h-14 items-center justify-center gap-2 rounded-full text-base font-semibold text-action-primary-foreground active:scale-[0.98]"
+          >
+            <Icon name="fitness_center" />
+            Montar treino
+          </Link>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                [buildStudentNutritionPath(student.id), 'restaurant', 'Plano alimentar'],
+                [buildStudentAnamnesisListPath(student.id), 'assignment', 'Anamnese'],
+                [buildNewAssessmentPath(student.id), 'add_chart', 'Nova avaliação física'],
+                [buildStudentAssessmentsPath(student.id), 'history', 'Histórico de avaliações'],
+              ] as const
+            ).map(([to, icon, label]) => (
+              <Link
+                key={label}
+                to={to}
+                className="flex min-h-20 flex-col items-start justify-between gap-2 rounded-2xl border border-border bg-surface p-4 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-high active:scale-[0.98]"
+              >
+                <Icon name={icon} className="text-[24px] text-action-primary" />
+                {label}
+              </Link>
+            ))}
+          </div>
         </>
       )}
     </div>

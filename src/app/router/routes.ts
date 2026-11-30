@@ -31,6 +31,7 @@ export const ROUTES = {
     library: '/personal/biblioteca',
     newWorkout: '/personal/treinos/novo',
     studentWorkoutBuilder: '/personal/alunos/:studentId/treino',
+    studentNutrition: '/personal/alunos/:studentId/alimentacao',
     chat: '/personal/chat',
     schedule: '/personal/agenda',
     account: '/personal/conta',
@@ -105,4 +106,8 @@ export function buildWorkoutBuilderPath(studentId: string): string {
 
 export function buildAssessmentReportPath(assessmentId: string): string {
   return `/relatorio/avaliacao/${assessmentId}`
+}
+
+export function buildStudentNutritionPath(studentId: string): string {
+  return `/personal/alunos/${studentId}/alimentacao`
 }

@@ -357,6 +357,35 @@ export type Database = {
           },
         ]
       }
+      meal_checks: {
+        Row: {
+          created_at: string
+          day: string
+          meal_id: string
+          student_id: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          meal_id: string
+          student_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          meal_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_checks_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           attachment_kind: string | null
@@ -408,6 +437,69 @@ export type Database = {
           {
             foreignKeyName: "messages_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nutrition_plans: {
+        Row: {
+          calories: number | null
+          carbs_g: number | null
+          created_at: string
+          fat_g: number | null
+          general_notes: string
+          id: string
+          meals: Json
+          protein_g: number | null
+          source_name: string
+          student_id: string
+          trainer_id: string
+          updated_at: string
+          water_ml: number | null
+        }
+        Insert: {
+          calories?: number | null
+          carbs_g?: number | null
+          created_at?: string
+          fat_g?: number | null
+          general_notes?: string
+          id?: string
+          meals?: Json
+          protein_g?: number | null
+          source_name?: string
+          student_id: string
+          trainer_id?: string
+          updated_at?: string
+          water_ml?: number | null
+        }
+        Update: {
+          calories?: number | null
+          carbs_g?: number | null
+          created_at?: string
+          fat_g?: number | null
+          general_notes?: string
+          id?: string
+          meals?: Json
+          protein_g?: number | null
+          source_name?: string
+          student_id?: string
+          trainer_id?: string
+          updated_at?: string
+          water_ml?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_plans_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_trainer_id_fkey"
+            columns: ["trainer_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

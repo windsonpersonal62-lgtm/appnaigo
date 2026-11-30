@@ -70,7 +70,12 @@ export async function disablePush(): Promise<PushState> {
  * Avisa o outro lado (fire-and-forget: notificação nunca pode travar nem falhar a ação principal).
  * A função `notify` confere que quem chama tem direito sobre o objeto.
  */
-export function notify(event: { type: 'message'; message_id: string } | { type: 'plan_published'; student_id: string }): void {
+export function notify(
+  event:
+    | { type: 'message'; message_id: string }
+    | { type: 'plan_published'; student_id: string }
+    | { type: 'nutrition_updated'; student_id: string },
+): void {
   try {
     void getSupabase()
       .functions.invoke('notify', { body: event })
