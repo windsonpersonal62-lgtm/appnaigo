@@ -5,7 +5,7 @@
  *   Supabase e qualquer outra origem NUNCA passam por aqui (dado de saúde não fica em cache).
  * - Push: mostra a notificação e, ao tocar, abre/foca o app na tela certa.
  */
-const VERSION = 'ww-v1'
+const VERSION = 'ww-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/fonts/material-symbols-outlined.woff2']
 
 self.addEventListener('install', (event) => {
