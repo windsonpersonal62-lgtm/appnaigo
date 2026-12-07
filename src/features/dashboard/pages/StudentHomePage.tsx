@@ -1,3 +1,4 @@
+import { WeeklySetsByGroup } from '@/features/workouts/components/WeeklySetsByGroup'
 import { WeeklyVolumeChart } from '@/features/workouts/components/WeeklyVolumeChart'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/app/router/routes'
@@ -145,6 +146,8 @@ export function StudentHomePage() {
           </div>
           <Icon name="chevron_right" className="text-text-secondary" />
         </Link>
+
+        <WeeklySetsByGroup studentId={currentStudentId} title="Suas séries da semana" />
 
         <WeeklyVolumeChart studentId={currentStudentId} title="Seu volume por semana" />
 

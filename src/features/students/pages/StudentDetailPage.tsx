@@ -1,3 +1,4 @@
+import { WeeklySetsByGroup } from '@/features/workouts/components/WeeklySetsByGroup'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -88,7 +89,8 @@ export function StudentDetailPage() {
             studentName={student.name}
             highlightSessionId={highlightSessionId}
           />
-          <div className="mb-4">
+          <div className="mb-4 flex flex-col gap-4">
+            <WeeklySetsByGroup studentId={student.id} />
             <WeeklyVolumeChart studentId={student.id} />
           </div>
 
