@@ -112,7 +112,28 @@ export function WorkoutExecutionCard({ group, onChange, onSkip, onSwap, suggesti
         </div>
       )}
 
-      <div className="grid grid-cols-[2rem_1fr_1fr_auto] items-center gap-2 text-xs uppercase tracking-wide text-text-secondary">
+      {/* Fileira de quadradinhos: um por série, cheio quando marcada. Dá para tocar direto aqui. */}
+      <div className="flex items-center gap-2" role="group" aria-label={`Progresso de séries — ${group.exerciseName}`}>
+        {group.rows.map((row) => (
+          <button
+            key={row.setIndex}
+            type="button"
+            aria-pressed={row.done}
+            aria-label={`Série ${row.setIndex} de ${group.rows.length}`}
+            onClick={() => onChange(group.exerciseId, row.setIndex, { done: !row.done })}
+            className={`flex h-9 min-w-9 flex-1 items-center justify-center rounded-lg border text-sm font-bold transition-colors active:scale-95 ${
+              row.done ? 'border-action-primary bg-action-primary text-action-primary-foreground' : 'border-border text-text-secondary'
+            }`}
+          >
+            {row.done ? <Icon name="check" className="text-[18px]" /> : row.setIndex}
+          </button>
+        ))}
+        <span className="ml-1 shrink-0 text-sm font-semibold tabular-nums text-text-primary">
+          {group.rows.filter((r) => r.done).length}/{group.rows.length}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-[2.5rem_1fr_1fr_auto] items-center gap-2 text-xs uppercase tracking-wide text-text-secondary">
         <span className="sr-only">Série</span>
         <span aria-hidden="true" />
         <span className="text-center">Reps</span>
@@ -123,8 +144,8 @@ export function WorkoutExecutionCard({ group, onChange, onSkip, onSwap, suggesti
       {group.rows.map((row) => {
         const rowLabel = `${group.exerciseName}, série ${row.setIndex}`
         return (
-          <div key={row.setIndex} className="grid grid-cols-[2rem_1fr_1fr_auto] items-center gap-2">
-            <span className="font-display text-lg font-extrabold text-text-secondary">
+          <div key={row.setIndex} className="grid grid-cols-[2.5rem_1fr_1fr_auto] items-center gap-2">
+            <span className={`flex h-9 w-9 items-center justify-center rounded-full font-display text-base font-extrabold transition-colors ${row.done ? 'bg-action-primary text-action-primary-foreground' : 'bg-surface-high text-text-secondary'}`}>
               {row.setIndex}
             </span>
 
@@ -167,13 +188,13 @@ export function WorkoutExecutionCard({ group, onChange, onSkip, onSwap, suggesti
               aria-pressed={row.done}
               aria-label={`Marcar como feita — ${rowLabel}`}
               onClick={() => onChange(group.exerciseId, row.setIndex, { done: !row.done })}
-              className={`flex h-11 w-11 items-center justify-center rounded-md border transition-colors duration-[110ms] active:scale-[0.97] ${
+              className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 transition-colors duration-[110ms] active:scale-[0.94] ${
                 row.done
                   ? 'border-action-primary bg-action-primary text-action-primary-foreground'
                   : 'border-border bg-surface text-text-secondary'
               }`}
             >
-              <Icon name={row.done ? 'check' : 'radio_button_unchecked'} className="text-xl" />
+              <Icon name={row.done ? 'check' : 'crop_square'} className="text-2xl" />
             </button>
           </div>
         )

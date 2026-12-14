@@ -5,7 +5,7 @@ import type { SetLog, WorkoutLog } from '../domain/workoutLog.types'
 
 const monday = new Date(2026, 10, 23) // seg 23/11
 const log = (id: string, d: Date) => ({ id, startedAt: d.toISOString() }) as WorkoutLog
-const set = (workoutLogId: string, exerciseId: string, done = true) => ({ workoutLogId, exerciseId, done }) as SetLog
+const set = (workoutLogId: string, exerciseId: string, done = true, completedAt: string | null = null) => ({ workoutLogId, exerciseId, done, completedAt }) as SetLog
 const targets: Record<string, string> = { sup: 'Peitoral', inc: 'Peitoral superior', tri: 'Tríceps', des: 'Deltoides', cardio: 'Sistema cardiovascular' }
 const targetOf = (id: string) => targets[id]
 const plan = { divisions: [{ id: 'A', entries: [{ exerciseId: 'sup', sets: 4 }, { exerciseId: 'tri', sets: 3 }] }] } as unknown as WorkoutPlan
@@ -29,6 +29,12 @@ describe('séries semanais por agrupamento', () => {
     const next = new Date(2026, 10, 30)
     const r = weeklySetsByGroup({ logs: [log('a', new Date(2026, 10, 25))], sets: [set('a', 'sup')], plan: null, weekStart: next, targetOf })
     expect(r).toEqual([])
+  })
+  it('conta pelo dia da série, não pelo da sessão (sessão deixada aberta de semana passada)', () => {
+    const logs = [log('aberta', new Date(2026, 10, 16))]
+    const sets = [set('aberta', 'sup', true, new Date(2026, 10, 25, 9).toISOString()), set('aberta', 'sup', true, new Date(2026, 10, 17, 9).toISOString())]
+    const r = weeklySetsByGroup({ logs, sets, plan: null, weekStart: monday, targetOf })
+    expect(r).toEqual([{ group: 'Peito', done: 1, planned: 0, exercises: 1 }])
   })
   it('mapeia alvos do catálogo e ignora cardio', () => {
     expect(groupOfTarget('Dorsais')).toBe('Costas')

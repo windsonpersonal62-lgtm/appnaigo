@@ -1,3 +1,4 @@
+import { WeeklySetsByGroup } from '../components/WeeklySetsByGroup'
 import { currentPhase } from '../domain/periodization'
 import { LoadSuggestionLine } from '../components/LoadSuggestionLine'
 import { useState } from 'react'
@@ -220,6 +221,15 @@ export function WorkoutDetailPage() {
               </div>
             )}
           </Card>
+
+          {executing && (
+            <WeeklySetsByGroup
+              studentId={execution.session?.studentId}
+              title="Séries da semana"
+              compact
+              refreshKey={`${execution.progress.done}-${execution.saveStatus === 'saved' ? 's' : 'x'}`}
+            />
+          )}
 
           {execution.status === 'error' && (
             <ErrorState

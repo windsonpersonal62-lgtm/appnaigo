@@ -194,6 +194,20 @@ export const workoutLogRepository = {
    * Lista vazia entra e sai vazia sem tocar a rede — `in('…', [])` gera um filtro degenerado que
    * não vale uma ida ao servidor.
    */
+  /** Séries FEITAS pelo aluno num intervalo, pela data em que foram marcadas (não pela da sessão). */
+  async listDoneSetsBetween(studentId: string, from: string, to: string): Promise<SetLog[]> {
+    const { data, error } = await getSupabase()
+      .from('set_logs')
+      .select('*')
+      .eq('student_id', studentId)
+      .eq('done', true)
+      .gte('completed_at', from)
+      .lt('completed_at', to)
+      .limit(2000)
+    if (error) throw error
+    return ((data ?? []) as SetLogRow[]).map(toSet)
+  },
+
   async listSetsForSessions(workoutLogIds: string[]): Promise<SetLog[]> {
     if (workoutLogIds.length === 0) return []
 

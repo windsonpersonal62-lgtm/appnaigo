@@ -50,18 +50,21 @@ export function mondayOf(date: Date): Date {
  * `targetOf` resolve exercício → músculo-alvo (catálogo); exercício sem alvo conhecido é ignorado.
  */
 export function weeklySetsByGroup(input: {
-  logs: WorkoutLog[]
+  /** Sessões, usadas só como reserva quando a série não tem data própria. */
+  logs?: WorkoutLog[]
   sets: SetLog[]
   plan: WorkoutPlan | null | undefined
   weekStart: Date
   targetOf: (exerciseId: string) => string | undefined
 }): GroupWeek[] {
-  const { logs, sets, plan, weekStart, targetOf } = input
+  const { logs = [], sets, plan, weekStart, targetOf } = input
   const end = new Date(weekStart)
   end.setDate(end.getDate() + 7)
-  const inWeek = new Set(
-    logs.filter((l) => new Date(l.startedAt) >= weekStart && new Date(l.startedAt) < end).map((l) => l.id),
-  )
+  const within = (iso: string) => new Date(iso) >= weekStart && new Date(iso) < end
+  const logStart = new Map(logs.map((l) => [l.id, l.startedAt]))
+  // Vale o dia em que a série foi marcada: uma sessão deixada aberta de uma semana para outra não
+  // pode jogar as séries de hoje na semana errada.
+  const dateOf = (set: SetLog) => set.completedAt ?? logStart.get(set.workoutLogId) ?? null
 
   const acc = new Map<MuscleGroup, { done: number; planned: number; exercises: Set<string> }>()
   const slot = (g: MuscleGroup) => {
@@ -70,7 +73,8 @@ export function weeklySetsByGroup(input: {
   }
 
   for (const set of sets) {
-    if (!set.done || !inWeek.has(set.workoutLogId)) continue
+    const when = dateOf(set)
+    if (!set.done || !when || !within(when)) continue
     const g = groupOfTarget(targetOf(set.exerciseId) ?? '')
     if (!g) continue
     const s = slot(g)

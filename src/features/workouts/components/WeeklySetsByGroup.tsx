@@ -39,7 +39,19 @@ function Squares({ row }: { row: GroupWeek }) {
  * Cheio = feita; vazio = prevista na ficha e ainda não feita; verde = além da ficha. Serve ao aluno
  * (home) e ao personal (ficha do aluno).
  */
-export function WeeklySetsByGroup({ studentId, title = 'Séries da semana' }: { studentId: string | null | undefined; title?: string }) {
+export function WeeklySetsByGroup({
+  studentId,
+  title = 'Séries da semana',
+  refreshKey = 0,
+  compact = false,
+}: {
+  studentId: string | null | undefined
+  title?: string
+  /** Muda quando algo novo foi salvo (ex.: série marcada na execução) → recarrega os números. */
+  refreshKey?: string | number
+  /** Sem navegação de semana, para caber dentro da tela de treino. */
+  compact?: boolean
+}) {
   const [offset, setOffset] = useState(0)
   const weekStart = useMemo(() => {
     const m = mondayOf(new Date())
@@ -53,13 +65,12 @@ export function WeeklySetsByGroup({ studentId, title = 'Séries da semana' }: { 
     const from = new Date(weekStart)
     const to = new Date(weekStart)
     to.setDate(to.getDate() + 7)
-    const [logs, plan] = await Promise.all([
-      workoutLogRepository.listSessions(studentId, { from: from.toISOString(), to: to.toISOString(), limit: 50 }),
+    const [sets, plan] = await Promise.all([
+      workoutLogRepository.listDoneSetsBetween(studentId, from.toISOString(), to.toISOString()),
       workoutPlanRepository.findPublished(studentId),
     ])
-    const sets = await workoutLogRepository.listSetsForSessions(logs.map((l) => l.id))
-    return { logs, sets, plan }
-  }, [studentId, weekStart.getTime()])
+    return { sets, plan }
+  }, [studentId, weekStart.getTime(), refreshKey])
 
   const rows = useMemo(() => {
     if (!data || !catalog) return null
@@ -77,7 +88,7 @@ export function WeeklySetsByGroup({ studentId, title = 'Séries da semana' }: { 
     <Card tone="surface" className="rounded-xl p-4">
       <div className="mb-1 flex items-center justify-between gap-2">
         <h2 className="font-display text-lg font-bold">{title}</h2>
-        <div className="flex items-center gap-1">
+        <div className={`flex items-center gap-1 ${compact ? 'hidden' : ''}`}>
           <button type="button" aria-label="Semana anterior" onClick={() => setOffset((o) => o - 1)} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-high">
             <Icon name="chevron_left" />
           </button>
